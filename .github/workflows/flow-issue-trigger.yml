@@ -1,0 +1,69 @@
+name: Flow Issue Trigger
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  forward:
+    name: Forward issue event to Agent Flow
+    runs-on: ubuntu-latest
+    steps:
+      - name: POST event payload to Flow webhook
+        env:
+          FLOW_WEBHOOK_URL: https://work.trae.cn/openapi/team/v1/teams/workspace_55d15d0f0915aa12f28ebb1cc13dd739b3800096b7a292e1/automations/atme_20ee271bbc82291aedc59d15/events
+          FLOW_WEBHOOK_KEY: ${{ secrets.FLOW_WEBHOOK_KEY }}
+        run: |
+          set -uo pipefail
+
+          if [ -z "${FLOW_WEBHOOK_KEY:-}" ]; then
+            echo "::error::缺少仓库 Secret FLOW_WEBHOOK_KEY，请在 Settings -> Secrets and variables -> Actions 中配置后重试。"
+            exit 1
+          fi
+
+          response_file="$(mktemp)"
+          trap 'rm -f "$response_file"' EXIT
+
+          send_with() {
+            local header_name="$1"
+            local header_value="$2"
+            local label="$3"
+            local status
+
+            status="$(curl -sS -o "$response_file" -w '%{http_code}' \
+              --max-time 30 \
+              -X POST "$FLOW_WEBHOOK_URL" \
+              -H 'Content-Type: application/json' \
+              -H 'X-GitHub-Event: issues' \
+              -H "${header_name}: ${header_value}" \
+              --data-binary "@${GITHUB_EVENT_PATH}")" || status="000"
+
+            echo "鉴权方式：${label}"
+            echo "响应状态码：${status}"
+            echo "响应体："
+            cat "$response_file" || true
+            echo
+
+            case "$status" in
+              2??) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
+
+          if send_with "Authorization" "Bearer ${FLOW_WEBHOOK_KEY}" "Authorization: Bearer <FLOW_WEBHOOK_KEY>"; then
+            echo "转发成功（Authorization: Bearer）。"
+            exit 0
+          fi
+
+          echo "Authorization: Bearer 未返回 2xx，改用 X-Api-Key 重试。"
+
+          if send_with "X-Api-Key" "${FLOW_WEBHOOK_KEY}" "X-Api-Key: <FLOW_WEBHOOK_KEY>"; then
+            echo "转发成功（X-Api-Key）。"
+            exit 0
+          fi
+
+          echo "::error::两种鉴权方式均失败（Authorization: Bearer 与 X-Api-Key 都未返回 2xx），请检查 Secret FLOW_WEBHOOK_KEY 是否有效、Flow Webhook 地址是否可访问。"
+          exit 1
