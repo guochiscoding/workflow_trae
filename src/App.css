@@ -1,5 +1,5 @@
 .app {
-  max-width: 640px;
+  max-width: 720px;
   margin: 64px auto;
   padding: 32px;
   background: #ffffff;
@@ -48,6 +48,81 @@
   background: #1d4ed8;
 }
 
+.priority-select {
+  padding: 10px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: #f1f5f9;
+  border-radius: 8px;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: #0f172a;
+}
+
+.tab.active {
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.tab-count {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.tab.active .tab-count {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 160px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
 .task-list {
   list-style: none;
   padding: 0;
@@ -58,19 +133,175 @@
 }
 
 .task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 12px 14px;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
 }
 
-.task-item label {
+.task-item:hover {
+  border-color: #cbd5e1;
+}
+
+.task-checkbox {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #2563eb;
+}
+
+.task-title {
+  flex: 1;
+  font-size: 14px;
+  color: #0f172a;
+  cursor: text;
+  word-break: break-word;
+}
+
+.task-item.done .task-title {
+  text-decoration: line-through;
+  color: #94a3b8;
+}
+
+.edit-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+}
+
+.badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.badge-high {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.badge-medium {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.badge-low {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.task-actions {
+  flex: none;
   display: flex;
-  align-items: center;
-  gap: 10px;
+  gap: 6px;
+}
+
+.action-btn {
+  padding: 5px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 12px;
   cursor: pointer;
 }
 
-.task-item.done span {
-  text-decoration: line-through;
+.action-btn:hover {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.action-btn.danger:hover {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.edit-hint {
   color: #94a3b8;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.empty-state {
+  margin: 8px 0 0;
+  padding: 32px 16px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  color: #94a3b8;
+  font-size: 14px;
+  text-align: center;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.footer-btn {
+  padding: 7px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.footer-btn:hover:not(:disabled) {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.footer-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+@media (max-width: 560px) {
+  .app {
+    margin: 16px;
+    padding: 20px;
+  }
+
+  .task-form {
+    flex-wrap: wrap;
+  }
+
+  .task-form .task-input {
+    flex: 1 1 100%;
+  }
+
+  .task-form .priority-select,
+  .task-form button {
+    flex: 1;
+  }
+
+  .task-item {
+    flex-wrap: wrap;
+  }
+
+  .task-title,
+  .edit-input {
+    flex: 1 1 calc(100% - 40px);
+  }
+
+  .task-actions {
+    margin-left: auto;
+  }
 }
